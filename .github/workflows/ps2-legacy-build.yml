@@ -42,7 +42,7 @@ jobs:
         run: rustup target add aarch64-linux-android
 
       - name: Build APK
-        run: ./gradlew :app:assembleGithubDebug --stacktrace
+        run: ./gradlew :app:assembleGithubDebug --stacktrace --refresh-dependencies
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
