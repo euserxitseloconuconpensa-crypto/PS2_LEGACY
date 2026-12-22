@@ -1,0 +1,52 @@
+name: PS2 LEGACY Android Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build PS2 LEGACY APK
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: platforms/android
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install NDK and CMake
+        run: yes | sdkmanager "ndk;29.0.14206865" "cmake;3.31.6" || true
+
+      - name: Fetch shader dependencies
+        run: python3 app/src/main/cpp/3rdparty/shaderc/utils/git-sync-deps
+
+      - name: Install Rust Android target
+        run: rustup target add aarch64-linux-android
+
+      - name: Build APK
+        run: ./gradlew :app:assembleGithubDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS2-LEGACY-APK
+          path: platforms/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
